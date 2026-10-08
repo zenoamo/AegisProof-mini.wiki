@@ -245,10 +245,12 @@ Private secret
     </a>
     — Circuit inputs, constraints, witness handling, and security properties.
   </li>
-  <li>
-    <strong>Groth16 &amp; Key Management</strong>
-    — Proving keys, verification keys, and trusted setup.
-  </li>
+<li>
+  <a href="https://github.com/zenoamo/AegisProof-mini/wiki/Groth16-%26-Key-Management">
+    Groth16 &amp; Key Management · AegisProof-mini Wiki
+  </a>
+  — Proving keys, verification keys, and trusted setup.
+</li>
   <li>
     <strong>Artifact Integrity</strong>
     — SHA-256 manifests and integrity verification.
