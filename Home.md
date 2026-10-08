@@ -251,10 +251,12 @@ Private secret
   </a>
   — Proving keys, verification keys, and trusted setup.
 </li>
-  <li>
+<li>
+  <a href="https://github.com/zenoamo/AegisProof-mini/wiki/Artifact%E2%80%90Integrity">
     <strong>Artifact Integrity</strong>
-    — SHA-256 manifests and integrity verification.
-  </li>
+  </a>
+  — SHA-256 manifests and integrity verification.
+</li>
   <li>
     <strong>Solidity Verifier</strong>
     — On-chain Groth16 verification.
