@@ -236,55 +236,6 @@ Private secret
   ML-DSA authenticity layer on-chain.
 </p>
 
-<h2>Wiki Pages</h2>
-
-<ul>
-  <li>
-    <a href="Circuit%E2%80%90Specification">
-      Circuit Specification
-    </a>
-    — Circuit inputs, constraints, witness handling, and security properties.
-  </li>
-<li>
-  <a href="https://github.com/zenoamo/AegisProof-mini/wiki/Groth16-%26-Key-Management">
-    Groth16 &amp; Key Management
-  </a>
-  — Proving keys, verification keys, and trusted setup.
-</li>
-<li>
-  <a href="https://github.com/zenoamo/AegisProof-mini/wiki/Artifact%E2%80%90Integrity">
-    <strong>Artifact Integrity</strong>
-  </a>
-  — SHA-256 manifests and integrity verification.
-</li>
-<li>
-  <a href="https://github.com/zenoamo/AegisProof-mini/wiki/Solidity-Verifier---Sepolia-Deployment">
-    <strong>Solidity Verifier</strong>
-  </a>
-  — On-chain Groth16 verification.
-</li>
-  <li>
-    <strong>Sepolia Deployment</strong>
-    — Deployment records, verification transactions, and network safeguards.
-  </li>
-  <li>
-    <strong>Testing &amp; CI</strong>
-    — Positive, negative, tamper, integrity, and security checks.
-  </li>
-  <li>
-    <strong>Security Model</strong>
-    — Trust boundaries, threat assumptions, and known limitations.
-  </li>
-  <li>
-    <strong>Reproducibility</strong>
-    — Build inputs, artifact hashes, and verification procedures.
-  </li>
-  <li>
-    <strong>Troubleshooting</strong>
-    — Common development and verification issues.
-  </li>
-</ul>
-
 <h2>Repository Structure</h2>
 
 <pre>
