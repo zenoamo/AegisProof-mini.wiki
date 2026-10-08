@@ -241,13 +241,13 @@ Private secret
 <ul>
   <li>
     <a href="Circuit%E2%80%90Specification">
-      Circuit Specification · AegisProof-mini Wiki
+      Circuit Specification
     </a>
     — Circuit inputs, constraints, witness handling, and security properties.
   </li>
 <li>
   <a href="https://github.com/zenoamo/AegisProof-mini/wiki/Groth16-%26-Key-Management">
-    Groth16 &amp; Key Management · AegisProof-mini Wiki
+    Groth16 &amp; Key Management
   </a>
   — Proving keys, verification keys, and trusted setup.
 </li>
