@@ -257,10 +257,12 @@ Private secret
   </a>
   — SHA-256 manifests and integrity verification.
 </li>
-  <li>
+<li>
+  <a href="https://github.com/zenoamo/AegisProof-mini/wiki/Solidity-Verifier---Sepolia-Deployment">
     <strong>Solidity Verifier</strong>
-    — On-chain Groth16 verification.
-  </li>
+  </a>
+  — On-chain Groth16 verification.
+</li>
   <li>
     <strong>Sepolia Deployment</strong>
     — Deployment records, verification transactions, and network safeguards.
