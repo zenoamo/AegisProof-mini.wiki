@@ -38,27 +38,69 @@
                     ▼
              Sepolia / Solidity
 </code></pre><p>The private witness remains in memory during proving and is not included in the proof envelope.</p><hr><h2>Core Parameters</h2>
-<html>
-<body>
-<!--StartFragment--><html><head></head><body>
-Property | Value
--- | --
-Proof system | Groth16
-Curve | BN254
-snarkjs curve identifier | bn128
-Circuit constraints | 415
-Wires | 417
-Private inputs | 1
-Public inputs | 1
-Public signal | commitment
-Commitment function | Poseidon
-Witness storage | Memory-only
-HTTP API | None
-License | GPL-3.0-or-later
+<table>
+  <thead>
+    <tr>
+      <th>Property</th>
+      <th>Value</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Proof system</td>
+      <td>Groth16</td>
+    </tr>
+    <tr>
+      <td>Curve</td>
+      <td>BN254</td>
+    </tr>
+    <tr>
+      <td>snarkjs curve identifier</td>
+      <td><code>bn128</code></td>
+    </tr>
+    <tr>
+      <td>Circuit constraints</td>
+      <td>415</td>
+    </tr>
+    <tr>
+      <td>Wires</td>
+      <td>417</td>
+    </tr>
+    <tr>
+      <td>Private inputs</td>
+      <td>1</td>
+    </tr>
+    <tr>
+      <td>Public inputs</td>
+      <td>1</td>
+    </tr>
+    <tr>
+      <td>Public signal</td>
+      <td><code>commitment</code></td>
+    </tr>
+    <tr>
+      <td>Commitment function</td>
+      <td>Poseidon</td>
+    </tr>
+    <tr>
+      <td>Witness storage</td>
+      <td>Memory-only</td>
+    </tr>
+    <tr>
+      <td>HTTP API</td>
+      <td>None</td>
+    </tr>
+    <tr>
+      <td>License</td>
+      <td>GPL-3.0-or-later</td>
+    </tr>
+  </tbody>
+</table>
 
-<p>The deployed verifier is used to verify Groth16 proofs on Sepolia.</p></body></html><!--EndFragment-->
-</body>
-</html>
+<p>
+  The deployed verifier is used to verify Groth16 proofs on Sepolia.
+</p>
+
 
 <p>The deployed verifier is used for Groth16 verification.</p><p>The on-chain verifier does <strong>not</strong> independently verify:</p><ul><li><p>SHA-256 artifact manifests</p></li><li><p>ML-DSA-87 artifact signatures</p></li><li><p>local proving-key integrity</p></li></ul><p>Those responsibilities remain outside the Solidity verifier boundary.</p><p>Sepolia integration tests include positive and negative verification cases and read-only deployment consistency checks.</p><hr><h2>Security Philosophy</h2><p>AegisProof-mini follows a simple principle:</p><blockquote><p><strong>Keep trust boundaries explicit.</strong></p></blockquote><p>The project distinguishes between:</p><ol><li><p>circuit correctness</p></li><li><p>proving-key / verification-key binding</p></li><li><p>artifact integrity</p></li><li><p>artifact authenticity</p></li><li><p>local proof verification</p></li><li><p>on-chain proof verification</p></li><li><p>deployment identity</p></li></ol><p>A successful check at one layer does not automatically imply that the other layers are trustworthy.</p><p>For example:</p><blockquote><p>A valid on-chain Groth16 proof does not by itself establish the authenticity of the local artifact distribution.</p></blockquote><p>Likewise:</p><blockquote><p>An authentic artifact manifest does not by itself prove that a submitted proof is valid.</p></blockquote><p>This separation is intentional.</p><hr><h2>Testing</h2><p>The main validation commands are:</p><pre><code class="language-bash">npm test
 npm run sepolia:test
