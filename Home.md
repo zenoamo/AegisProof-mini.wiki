@@ -1,43 +1,65 @@
-<html>
-<body>
-<!--StartFragment--><html><head></head><body><h1>AegisProof-mini</h1><p><strong>A minimal, auditable Groth16 zero-knowledge proof reference implementation.</strong></p><p>AegisProof-mini is a small reference implementation for proving knowledge of a private secret without revealing the secret itself.</p><p>The project combines:</p><ul><li><p><strong>Circom</strong> circuit constraints</p></li><li><p><strong>Groth16</strong> zero-knowledge proofs</p></li><li><p><strong>BN254 / bn128</strong></p></li><li><p><strong>Poseidon</strong> commitment</p></li><li><p>deterministic cryptographic artifact integrity checks</p></li><li><p>optional <strong>ML-DSA-87</strong> artifact authenticity</p></li><li><p>Solidity verification</p></li><li><p>Ethereum <strong>Sepolia</strong> integration</p></li></ul><p>The project intentionally keeps the core implementation small and explicit so that the proof flow, trust boundaries, artifact handling, and on-chain verification can be inspected independently.</p><hr><h2>What Does AegisProof-mini Prove?</h2><p>The circuit uses one private input:</p><pre><code class="language-text">secret
-</code></pre><p>and one public input:</p><pre><code class="language-text">commitment
-</code></pre><p>The core constraint is:</p><pre><code class="language-text">commitment = Poseidon(secret)
-</code></pre><p>A prover can therefore demonstrate knowledge of a secret that corresponds to a public commitment without revealing the secret.</p><p>The proof does <strong>not</strong> reveal the secret.</p><hr><h2>High-Level Architecture</h2><pre><code class="language-text">                 Private
-                  secret
-                    │
-                    ▼
-             ┌─────────────┐
-             │   Circom    │
-             │   Circuit   │
-             └──────┬──────┘
-                    │
-                    │ Poseidon(secret)
-                    ▼
-              commitment
-                    │
-          ┌─────────┴─────────┐
-          │                   │
-          ▼                   ▼
-      Groth16              public input
-       prover              commitment
-          │                   │
-          └─────────┬─────────┘
-                    ▼
-                  proof
-                    │
-                    ▼
-             ┌─────────────┐
-             │  Verifier   │
-             │  BN254      │
-             └──────┬──────┘
-                    │
-                    ▼
-              verification
-                    │
-                    ▼
-             Sepolia / Solidity
-</code></pre><p>The private witness remains in memory during proving and is not included in the proof envelope.</p><hr><h2>Core Parameters</h2>
+<h1>AegisProof-mini</h1>
+
+<p>
+  <strong>A minimal, auditable Groth16 reference implementation.</strong>
+</p>
+
+<p>
+  AegisProof-mini is a small reference implementation of a zero-knowledge
+  proof system designed to demonstrate a clear and auditable trust boundary.
+  It proves knowledge of a secret without revealing the secret itself.
+</p>
+
+<h2>Project Overview</h2>
+
+<p>
+  The core circuit proves the following statement:
+</p>
+
+<p>
+  <code>commitment = Poseidon(secret)</code>
+</p>
+
+<p>
+  The prover knows the private value <code>secret</code>, while the verifier
+  receives only the public <code>commitment</code> and a Groth16 proof.
+</p>
+
+<h2>Architecture</h2>
+
+<pre>
+Private secret
+      │
+      ▼
+┌───────────────┐
+│ Circom Circuit│
+│    Poseidon   │
+└───────┬───────┘
+        │
+        ▼
+   commitment
+        │
+        ▼
+┌───────────────┐
+│    Prover     │
+│   Groth16     │
+└───────┬───────┘
+        │
+        ▼
+      Proof
+        │
+        ▼
+┌───────────────┐
+│   Verifier    │
+│    Groth16    │
+└───────┬───────┘
+        │
+        ▼
+   Sepolia
+</pre>
+
+<h2>Core Parameters</h2>
+
 <table>
   <thead>
     <tr>
@@ -101,38 +123,243 @@
   The deployed verifier is used to verify Groth16 proofs on Sepolia.
 </p>
 
+<h2>Verification Layers</h2>
 
-<p>The deployed verifier is used for Groth16 verification.</p><p>The on-chain verifier does <strong>not</strong> independently verify:</p><ul><li><p>SHA-256 artifact manifests</p></li><li><p>ML-DSA-87 artifact signatures</p></li><li><p>local proving-key integrity</p></li></ul><p>Those responsibilities remain outside the Solidity verifier boundary.</p><p>Sepolia integration tests include positive and negative verification cases and read-only deployment consistency checks.</p><hr><h2>Security Philosophy</h2><p>AegisProof-mini follows a simple principle:</p><blockquote><p><strong>Keep trust boundaries explicit.</strong></p></blockquote><p>The project distinguishes between:</p><ol><li><p>circuit correctness</p></li><li><p>proving-key / verification-key binding</p></li><li><p>artifact integrity</p></li><li><p>artifact authenticity</p></li><li><p>local proof verification</p></li><li><p>on-chain proof verification</p></li><li><p>deployment identity</p></li></ol><p>A successful check at one layer does not automatically imply that the other layers are trustworthy.</p><p>For example:</p><blockquote><p>A valid on-chain Groth16 proof does not by itself establish the authenticity of the local artifact distribution.</p></blockquote><p>Likewise:</p><blockquote><p>An authentic artifact manifest does not by itself prove that a submitted proof is valid.</p></blockquote><p>This separation is intentional.</p><hr><h2>Testing</h2><p>The main validation commands are:</p><pre><code class="language-bash">npm test
-npm run sepolia:test
+<table>
+  <thead>
+    <tr>
+      <th>Layer</th>
+      <th>Purpose</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Circuit</td>
+      <td>Defines the statement being proved.</td>
+    </tr>
+    <tr>
+      <td>Groth16</td>
+      <td>Generates and verifies zero-knowledge proofs.</td>
+    </tr>
+    <tr>
+      <td>Artifact integrity</td>
+      <td>Detects modification of circuit and proving artifacts.</td>
+    </tr>
+    <tr>
+      <td>Authenticity</td>
+      <td>Optional ML-DSA-87 authenticity layer for artifact metadata.</td>
+    </tr>
+    <tr>
+      <td>Solidity verifier</td>
+      <td>Provides on-chain Groth16 verification.</td>
+    </tr>
+    <tr>
+      <td>Sepolia</td>
+      <td>Provides a public testnet verification environment.</td>
+    </tr>
+  </tbody>
+</table>
+
+<h2>Security Model</h2>
+
+<p>
+  AegisProof-mini is intentionally designed around explicit trust boundaries.
+</p>
+
+<ul>
+  <li>
+    The secret is a private circuit input and is not included in the proof
+    envelope.
+  </li>
+  <li>
+    The commitment is the only public circuit input.
+  </li>
+  <li>
+    Witness data is kept in memory during normal proof generation.
+  </li>
+  <li>
+    Circuit and proving artifacts are protected by SHA-256 integrity checks.
+  </li>
+  <li>
+    Verification fails closed when artifact integrity checks fail.
+  </li>
+  <li>
+    The Solidity verifier checks the expected public-input structure.
+  </li>
+  <li>
+    Sepolia tooling rejects unexpected chain IDs before state-changing
+    operations.
+  </li>
+  <li>
+    Secrets and RPC credentials are excluded from deployment metadata and
+    logs.
+  </li>
+</ul>
+
+<h2>Sepolia Deployment</h2>
+
+<p>
+  AegisProof-mini includes an experimental Solidity verifier deployed to the
+  Ethereum Sepolia testnet.
+</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Property</th>
+      <th>Value</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Network</td>
+      <td>Ethereum Sepolia</td>
+    </tr>
+    <tr>
+      <td>Chain ID</td>
+      <td>11155111</td>
+    </tr>
+    <tr>
+      <td>Verifier</td>
+      <td><code>0x6a8Ae56aDd6ba2ea0CDCD9Fe64203C610621b790</code></td>
+    </tr>
+    <tr>
+      <td>Groth16 verification</td>
+      <td>On-chain</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>
+  The deployed verifier is intended for verification experiments and
+  reproducibility testing. It does not provide the full artifact-integrity or
+  ML-DSA authenticity layer on-chain.
+</p>
+
+<h2>Wiki Pages</h2>
+
+<ul>
+  <li>
+    <a href="Circuit%E2%80%90Specification">
+      Circuit Specification · AegisProof-mini Wiki
+    </a>
+    — Circuit inputs, constraints, witness handling, and security properties.
+  </li>
+  <li>
+    <strong>Groth16 &amp; Key Management</strong>
+    — Proving keys, verification keys, and trusted setup.
+  </li>
+  <li>
+    <strong>Artifact Integrity</strong>
+    — SHA-256 manifests and integrity verification.
+  </li>
+  <li>
+    <strong>Solidity Verifier</strong>
+    — On-chain Groth16 verification.
+  </li>
+  <li>
+    <strong>Sepolia Deployment</strong>
+    — Deployment records, verification transactions, and network safeguards.
+  </li>
+  <li>
+    <strong>Testing &amp; CI</strong>
+    — Positive, negative, tamper, integrity, and security checks.
+  </li>
+  <li>
+    <strong>Security Model</strong>
+    — Trust boundaries, threat assumptions, and known limitations.
+  </li>
+  <li>
+    <strong>Reproducibility</strong>
+    — Build inputs, artifact hashes, and verification procedures.
+  </li>
+  <li>
+    <strong>Troubleshooting</strong>
+    — Common development and verification issues.
+  </li>
+</ul>
+
+<h2>Repository Structure</h2>
+
+<pre>
+src/
+├── prover/
+├── verifier/
+├── integrity/
+├── authenticity/
+└── cli/
+
+experimental/
+└── sepolia/
+
+artifacts/
+├── main.wasm
+├── main.r1cs
+├── mini.zkey
+└── verification key
+
+docs/
+└── project documentation
+</pre>
+
+<h2>Testing</h2>
+
+<p>
+  The project includes positive, negative, tamper, integrity, authenticity,
+  key-binding, and Sepolia verification tests.
+</p>
+
+<pre>
+npm test
 npm run keys:check
 npm run integrity
-</code></pre><p>The project also uses GitHub Actions for continuous validation and security analysis.</p><p>Current security-related automation includes:</p><ul><li><p>standard CI</p></li><li><p>CodeQL analysis</p></li><li><p>cryptographic/security checks</p></li><li><p>artifact integrity validation</p></li></ul><hr><h2>Trusted Setup</h2><p>The current Groth16 proving setup is a <strong>single-contributor development ceremony</strong>.</p><p>This is an explicit project limitation.</p><p>It should not be interpreted as a production-grade multi-party trusted setup or a trustless ceremony.</p><p>The project documents this limitation rather than treating the current setup as stronger than it is.</p><hr><h2>Repository Structure</h2><pre><code class="language-text">AegisProof-mini/
-├── circuits/
-├── src/
-│   ├── prover/
-│   ├── verifier/
-│   ├── integrity/
-│   ├── authenticity/
-│   └── cli/
-├── artifacts/
-├── experimental/
-│   └── sepolia/
-├── scripts/
-├── docs/
-├── tests/
-└── .github/
-    └── workflows/
-</code></pre><p>The <code inline="">experimental/sepolia/</code> area contains the Solidity and Ethereum integration layer.</p><p>The core proving and verification implementation remains independent from the Sepolia integration.</p><hr><h2>Important Limitations</h2><p>AegisProof-mini is intentionally minimal.</p><p>Known limitations include:</p><ul><li><p>single-contributor Groth16 ceremony</p></li><li><p>no production MPC ceremony</p></li><li><p>no on-chain SHA-256 artifact verification</p></li><li><p>no on-chain ML-DSA-87 verification</p></li><li><p>no replay nonce in the current <code inline="">verifyAndRecord</code> semantics</p></li><li><p>Sepolia integration depends on external RPC infrastructure</p></li><li><p><code inline="">--secret</code> CLI usage may expose the secret through process arguments depending on the execution environment</p></li></ul><p>These limitations are documented rather than hidden.</p><hr><h2>Where to Go Next</h2><p>For deeper information, see:</p><ul><li><p><strong>Architecture</strong> — component responsibilities and data flow</p></li><li><p><strong>ZKP Pipeline</strong> — proving and verification lifecycle</p></li><li><p><strong>Circuit Specification</strong> — circuit constraints and public/private inputs</p></li><li><p><strong>Groth16 &amp; Key Management</strong> — proving keys, verification keys, and ceremony assumptions</p></li><li><p><strong>Artifact Integrity</strong> — SHA-256 binding and integrity checks</p></li><li><p><strong>Solidity Verifier</strong> — on-chain verification boundary</p></li><li><p><strong>Sepolia Deployment</strong> — deployment and read-only validation</p></li><li><p><strong>Testing &amp; CI</strong> — automated validation</p></li><li><p><strong>Security Model</strong> — threats, guarantees, and non-goals</p></li><li><p><strong>Reproducibility</strong> — how the cryptographic artifacts are reproduced</p></li></ul><hr><h2>Project Principle</h2><p>AegisProof-mini is intentionally small.</p><p>The goal is not to hide complexity behind a large framework, but to make the important parts of a ZKP system visible:</p><pre><code class="language-text">Circuit
-  ↓
-Witness
-  ↓
-Proof
-  ↓
-Artifact binding
-  ↓
-Local verification
-  ↓
-On-chain verification
-</code></pre><p>Each boundary should be independently understandable, testable, and auditable.</p></body></html><!--EndFragment-->
-</body>
-</html>
+npm run sepolia:test
+</pre>
+
+<h2>Known Limitations</h2>
+
+<ul>
+  <li>
+    The current trusted setup uses a single-contributor ceremony and is not a
+    production MPC ceremony.
+  </li>
+  <li>
+    The deployed Solidity verifier verifies Groth16 proofs but does not
+    reproduce the full off-chain artifact-integrity pipeline.
+  </li>
+  <li>
+    The current circuit proves only knowledge of a secret corresponding to a
+    Poseidon commitment.
+  </li>
+  <li>
+    The CLI <code>--secret</code> option may expose the secret through the
+    operating system process list depending on the execution environment.
+  </li>
+</ul>
+
+<h2>Design Principle</h2>
+
+<blockquote>
+  Keep trust boundaries explicit and auditable.
+</blockquote>
+
+<p>
+  AegisProof-mini intentionally favors a small implementation, explicit
+  invariants, reproducible artifacts, and clearly documented security
+  assumptions over feature breadth.
+</p>
+
+<hr>
+
+<p>
+  <strong>AegisProof-mini</strong><br>
+  Minimal, auditable Groth16 reference implementation.
+</p>
+
+<p>
+  <em>Keep trust boundaries explicit. Keep proofs verifiable. Keep secrets private.</em>
+</p>
+
+<p>
+  GPL-3.0-or-later
+</p>
